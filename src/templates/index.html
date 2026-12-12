@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RPi Edge Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>RPi Edge Monitor</h1>
+    <div class="meta">
+      {% if simulation %}<span class="badge sim">SIMULATION</span>{% endif %}
+      <span id="status" class="badge">connexion…</span>
+      <span id="updated" class="muted"></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="cards">
+      <div class="card" id="card-temperature">
+        <div class="label">Température</div>
+        <div class="value"><span id="v-temperature">--</span> °C</div>
+        <div class="z">z = <span id="z-temperature">--</span></div>
+      </div>
+      <div class="card" id="card-humidity">
+        <div class="label">Humidité</div>
+        <div class="value"><span id="v-humidity">--</span> %</div>
+        <div class="z">z = <span id="z-humidity">--</span></div>
+      </div>
+      <div class="card" id="card-pressure">
+        <div class="label">Pression</div>
+        <div class="value"><span id="v-pressure">--</span> hPa</div>
+        <div class="z">z = <span id="z-pressure">--</span></div>
+      </div>
+      <div class="card" id="card-presence">
+        <div class="label">Présence (PIR)</div>
+        <div class="value" id="v-presence">--</div>
+        <div class="z">GPIO17</div>
+      </div>
+      <div class="card" id="card-alert">
+        <div class="label">État</div>
+        <div class="value" id="v-alert">--</div>
+        <div class="z" id="v-reason">&nbsp;</div>
+      </div>
+    </section>
+
+    <section class="charts">
+      <div class="chart-box"><h2>Température (°C)</h2><canvas id="chart-temperature"></canvas></div>
+      <div class="chart-box"><h2>Humidité (%)</h2><canvas id="chart-humidity"></canvas></div>
+      <div class="chart-box"><h2>Pression (hPa)</h2><canvas id="chart-pressure"></canvas></div>
+    </section>
+
+    <section class="alerts">
+      <h2>Dernières alertes</h2>
+      <table>
+        <thead>
+          <tr><th>Horodatage</th><th>T (°C)</th><th>H (%)</th><th>P (hPa)</th><th>Cause</th></tr>
+        </thead>
+        <tbody id="alerts-body">
+          <tr><td colspan="5" class="muted">Aucune alerte pour le moment.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="muted">
+    Score z sur fenêtre glissante · seuils fixes : T &gt; {{ temp_max }} °C, H &gt; {{ humidity_max }} %
+    · rafraîchissement toutes les {{ period }} s
+  </footer>
+
+  <script>window.REFRESH_MS = {{ (period * 1000) | int }};</script>
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>
